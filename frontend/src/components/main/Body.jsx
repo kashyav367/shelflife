@@ -4,7 +4,7 @@ import Footer from "./Footer"
 import Navbar from "./Navbar"
 import { getMe } from "./api"
 import { useDispatch } from "react-redux";
-import { addUser } from "@store/userSlice";
+import { addUser } from "@/store/userSlice";
 import {toast} from "react-toastify"
 
 const Body = () => {

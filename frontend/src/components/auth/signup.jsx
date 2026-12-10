@@ -23,19 +23,20 @@ const Signup = ({ open, handleClose, openLogin }) => {
     formState: { errors },
   } = useForm();
 
-  const onSubmit = async (data) => {
-    try {
-      const res = await signupUser(data);
-      if (res.success) {
-        toast.success("Signup Successful");
-        handleClose();
-        openLogin();
-      }
-    } catch (err) {
-      toast.error("Signup Failed");
-      console.error(err);
+const onSubmit = async (data) => {
+  try {
+    const res = await signupUser(data);
+
+    if (res.success) {
+      toast.success("Signup Successful");
+      handleClose();
+      openLogin();
     }
-  };
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Signup Failed");
+    console.error(err);
+  }
+};
 
   return (
     <Dialog

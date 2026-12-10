@@ -1,11 +1,13 @@
-
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import userModel from "./auth-model.js";
-import ApiError from "../common/utils/api-error.js";
+import ApiError from "../../common/utils/api-error.js";
+
 import {
     generateAccessToken,
-    generateRefreshToken
-} from "../common/utils/jwt-utils.js";
+    generateRefreshToken,
+    verifyRefreshToken
+} from "../../common/utils/jwt-utils.js";
 
 // SIGNUP
 const register = async ({
@@ -17,7 +19,6 @@ const register = async ({
     password
 }) => {
 
-    // 1. Validate required fields
     if (
         !firstName?.trim() ||
         !lastName?.trim() ||
@@ -29,21 +30,18 @@ const register = async ({
         throw ApiError.badRequest("All fields are required");
     }
 
-    // 2. Normalize input
     firstName = firstName.trim();
     lastName = lastName.trim();
     username = username.trim().toLowerCase();
     email = email.trim().toLowerCase();
     phoneNumber = phoneNumber.trim();
 
-    // 3. Validate password
     if (password.length < 8) {
         throw ApiError.badRequest(
             "Password must be at least 8 characters"
         );
     }
 
-    // 4. Check duplicate email or username
     const userExist = await userModel.findOne({
         $or: [
             { email },
@@ -57,10 +55,8 @@ const register = async ({
         );
     }
 
-    // 5. Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // 6. Create user
     const newUser = await userModel.create({
         firstName,
         lastName,
@@ -70,7 +66,6 @@ const register = async ({
         password: hashedPassword
     });
 
-    // 7. Return user details (without password)
     return {
         userId: newUser._id,
         firstName: newUser.firstName,
@@ -81,35 +76,36 @@ const register = async ({
     };
 };
 
-
 // LOGIN
 const login = async ({ email, password }) => {
 
     if (!email?.trim() || !password) {
-        throw ApiError.badRequest("Email and password are required");
+        throw ApiError.badRequest(
+            "Email and password are required"
+        );
     }
 
-    // 1. Normalize email
     email = email.trim().toLowerCase();
 
-    // 2. Find user
     const userExist = await userModel.findOne({ email });
 
     if (!userExist) {
-        throw ApiError.forbidden("Invalid email or password");
+        throw ApiError.forbidden(
+            "Invalid email or password"
+        );
     }
 
-    // 3. Compare password
     const correctPassword = await bcrypt.compare(
         password,
         userExist.password
     );
 
     if (!correctPassword) {
-        throw ApiError.forbidden("Invalid email or password");
+        throw ApiError.forbidden(
+            "Invalid email or password"
+        );
     }
 
-    // 4. Generate tokens
     const accessToken = generateAccessToken({
         userId: userExist._id
     });
@@ -118,7 +114,6 @@ const login = async ({ email, password }) => {
         userId: userExist._id
     });
 
-    // 5. Return response
     return {
         accessToken,
         refreshToken,
@@ -133,28 +128,33 @@ const login = async ({ email, password }) => {
     };
 };
 
-const refresh = async(token) => {
-   if(!token){
-    throw ApiError.unauthorized("Refresh token missing");
-   }
-   const decoded = verifyRefreshToken(token);
+// REFRESH TOKEN
+const refresh = async (token) => {
 
-   const userExists  = await userModel.findOne({
-    _id: decoded.userId,
-   });
+    if (!token) {
+        throw ApiError.unauthorized(
+            "Refresh token missing"
+        );
+    }
 
-   if(!userExists){
-    throw ApiError.notFound("User Not found");
-   }
+    const decoded = verifyRefreshToken(token);
 
-   const accessToken = generateAccessToken({
-    userId : userExists._id,
-   })
+    const userExists = await userModel.findOne({
+        _id: decoded.userId
+    });
 
-   return { accessToken }
-}
+    if (!userExists) {
+        throw ApiError.notFound("User not found");
+    }
 
+    const accessToken = generateAccessToken({
+        userId: userExists._id
+    });
 
+    return { accessToken };
+};
+
+// GET ME
 const getMe = async (userId) => {
 
     if (!userId) {
@@ -174,8 +174,14 @@ const getMe = async (userId) => {
             lastName: userExist.lastName,
             username: userExist.username,
             email: userExist.email,
-            phoneNumber: userExist.phoneNumber,
-        },
+            phoneNumber: userExist.phoneNumber
+        }
     };
 };
-export { register, login, refresh, getMe };
+
+export {
+    register,
+    login,
+    refresh,
+    getMe
+};

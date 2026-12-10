@@ -7,7 +7,7 @@ export const getMe  = async () => {
 }
 
 //LOGOUT
-export const logOut = async () => {
+export const logout = async () => {
     const res = await api.get("/auth/logout");
     return res.data;
 }

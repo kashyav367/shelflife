@@ -1,7 +1,7 @@
-
-import userModel from "./auth-model.js";
-import ApiError from "../common/utils/api-error.js";
-import { verifyAccessToken } from "../common/utils/jwt-utils.js";
+import jwt from "jsonwebtoken";
+import userModel from "../auth/auth-model.js";
+import ApiError from "../../common/utils/api-error.js";
+import { verifyAccessToken } from "../../common/utils/jwt-utils.js";
 
 const authMiddleware = async (req, res, next) => {
   try {
