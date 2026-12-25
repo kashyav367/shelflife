@@ -1,5 +1,5 @@
-import ApiError from "../../common/utils/api-error.js";
 import houseHoldModel from "./households-model.js";
+import ApiError from "../../common/utils/api-error.js";
 import userModel from "../auth/auth-model.js";
 
 const createHouseHold = async (req) => {
@@ -7,6 +7,7 @@ const createHouseHold = async (req) => {
   const inviteCode = req.body.inviteCode;
   const createdBy = req.userId;
 
+  // CHECK IF INVITE CODE ALREADY EXISTS
   const inviteCodeExists = await houseHoldModel.findOne({
     inviteCode,
   });
@@ -16,7 +17,6 @@ const createHouseHold = async (req) => {
   }
 
   const members = [req.userId];
-
   const newHouseHold = await houseHoldModel.create({
     householdName,
     inviteCode,
@@ -24,13 +24,14 @@ const createHouseHold = async (req) => {
     createdBy,
   });
 
+  // UPDATE USER WITH HOUSEHOLD ID
   await userModel.findByIdAndUpdate(createdBy, {
     householdId: newHouseHold._id,
   });
 
   return {
     householdId: newHouseHold._id,
-    name: newHouseHold.householdName,
+    name: newHouseHold.name,
     members: newHouseHold.members,
     inviteCode: newHouseHold.inviteCode,
   };
@@ -71,18 +72,21 @@ const joinHouseHold = async (req) => {
   };
 };
 
-const getAllMembers = async(req) => {
-   const houseHoldId = req.params.id;
+const getAllMembers = async (req) => {
+  const houseHoldId = req.params.id;
 
-   const houseHoldExists = await houseHoldModel
-   .findById(houseHoldId)
-   .populate('members', 'name email');
+  const houseHoldExists = await houseHoldModel
+    .findOne({
+      _id: houseHoldId,
+    })
+    .populate("members", "name email");
 
-   if(!houseHoldExists){
-    throw ApiError.notFound("Household not found")
-   }
-   return houseHoldExists.members;
-}
+  if (!houseHoldExists) {
+    throw ApiError.badRequest("HouseHold Not Exists");
+  }
+
+  return houseHoldExists.members;
+};
 
 const leaveHouseHold = async (req) => {
   const houseHoldId = req.params.id;
@@ -90,40 +94,38 @@ const leaveHouseHold = async (req) => {
 
   const houseHold = await houseHoldModel.findById(houseHoldId);
 
-  if(!houseHold){
-    throw ApiError.notFound("HouseHold not found");
+  if (!houseHold) {
+    throw ApiError.notFound("Household not found");
   }
 
   const isMember = houseHold.members.some(
-    (member) => member.toString() === userId
+    (member) => member.toString() === userId,
   );
 
-  if(isMember){
+  if (!isMember) {
     throw ApiError.badRequest("User is not a member of this household");
   }
 
   houseHold.members = houseHold.members.filter(
-    (member) => member.toString() !== userId
+    (member) => member.toString() !== userId,
   );
 
   //If creator/admin leaves
-  if(houseHold.createdBy.toString() === userId){
-    if(houseHold.members.length === 0){
+  if (houseHold.createdBy.toString() === userId) {
+    if (houseHold.members.length === 0) {
       await houseHold.deleteOne();
-      return { message: "HouseHold deleted as no members left"}
-    }else{
+      return { message: "Household deleted as no members left" };
+    } else {
       houseHold.createdBy = houseHold.members[0];
     }
   }
+
   await houseHold.save();
 
   return {
     householdId: houseHold._id,
-    members: houseHold.members
-  }
-}
-
-export {
-  createHouseHold, joinHouseHold, getAllMembers
+    members: houseHold.members,
+  };
 };
 
+export { createHouseHold, joinHouseHold, getAllMembers, leaveHouseHold };

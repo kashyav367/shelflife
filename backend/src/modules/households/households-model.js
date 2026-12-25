@@ -1,15 +1,20 @@
 import mongoose from "mongoose";
 
-const houseHoldSchema = new mongoose.Schema({
-    name: String,
+const houseHoldSchema = new mongoose.Schema(
+  {
+    householdName: String,
     inviteCode: String,
-    members:[{
-        type:mongoose.Types.ObjectId,
-       ref:"users" 
-}],
-    createdBy:mongoose.Types.ObjectId
-},{ timestamps: true})
+    members: [
+      {
+        type: mongoose.Types.ObjectId,
+        ref: "users",
+      },
+    ],
+    createdBy: mongoose.Types.ObjectId,
+  },
+  { timestamps: true },
+);
 
-const houseHoldModel = new mongoose.model("households", houseHoldSchema);
+const houseHoldModel = mongoose.model("households", houseHoldSchema);
 
 export default houseHoldModel;

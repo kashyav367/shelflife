@@ -42,19 +42,6 @@ const register = async ({
         );
     }
 
-    const userExist = await userModel.findOne({
-        $or: [
-            { email },
-            { username }
-        ]
-    });
-
-    if (userExist) {
-        throw ApiError.forbidden(
-            "Email or username already exists"
-        );
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = await userModel.create({

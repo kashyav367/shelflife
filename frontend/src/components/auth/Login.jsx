@@ -43,8 +43,10 @@ const Login = ({ open, handleClose, openSignup }) => {
     navigate("/dashboard");
 
   } catch (err) {
-    toast.error("Invalid Credentials");
-    console.error(err);
+    toast.error(
+     err.response?.date?.message || "Login failed"
+    );
+    console.error(err.response?.data);
   }
 };
 
