@@ -8,8 +8,13 @@ import cookieParser from "cookie-parser"
 const app = express();
 
 
+
 app.use(cors({
-    origin: "https://shelflifes.vercel.app/",
+    origin: [
+        "https://shelflifes.vercel.app",
+        "https://shelflifes-git-main-kashyav367s-projects.vercel.app",
+        "https://shelflifes-6nr4fxwwi-kashyav367s-projects.vercel.app"
+    ],
     credentials: true
 }));
 
