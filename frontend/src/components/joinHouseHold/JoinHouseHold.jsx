@@ -4,8 +4,8 @@ import { useSelector } from "react-redux";
 
 import { Box, Button, Container, Typography, Paper } from "@mui/material";
 
-import Login from "../auth/Login";
-import Signup from "../auth/Signup";
+import Login from "../auth/Login.jsx";
+import Signup from "../auth/signup.jsx";
 
 import JoinWithInviteDialog from "./JoinWithInviteDialog";
 import CreateHouseholdDialog from "./CreateHouseHoldDialog";
