@@ -8,7 +8,7 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-import theme from "./Theme"
+import theme from "./theme.js"
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
