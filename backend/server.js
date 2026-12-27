@@ -2,8 +2,13 @@ import "dotenv/config"
 import app from "./src/app.js"
 import connectDB from "./src/common/config/db.js"; 
 
-const PORT = process.env.PORT || 3000;
 
+
+app.get("/", (req, res) => {
+  res.send("ShelfLife API is running successfully 🚀");
+});
+
+const PORT = process.env.PORT || 3000;
 const start = async () => {
     await connectDB();
     app.listen(PORT, () => {
