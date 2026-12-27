@@ -20,6 +20,10 @@ const register = async (req, res, next) => {
 // LOGIN
 const login = async (req, res, next) => {
     try {
+        console.log("Login request received:", {
+            email: req.body.email,
+            hasPassword: !!req.body.password
+        });
         const { accessToken, refreshToken, user } =
             await authService.login(req.body);
 

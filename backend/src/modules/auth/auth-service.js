@@ -53,6 +53,9 @@ const register = async ({
         password: hashedPassword
     });
 
+// console.log("Registered email:", newUser.email);
+// console.log("Registered user ID:", newUser._id);
+
     return {
         userId: newUser._id,
         firstName: newUser.firstName,
@@ -66,6 +69,9 @@ const register = async ({
 // LOGIN
 const login = async ({ email, password }) => {
 
+    console.log("Email received:", email);
+    console.log("Password received:", !!password);
+
     if (!email?.trim() || !password) {
         throw ApiError.badRequest(
             "Email and password are required"
@@ -76,16 +82,22 @@ const login = async ({ email, password }) => {
 
     const userExist = await userModel.findOne({ email });
 
+    // console.log("User found:", !!userExist);
+
     if (!userExist) {
         throw ApiError.forbidden(
             "Invalid email or password"
         );
     }
 
+    // console.log("Password hash exists:", !!userExist.password);
+
     const correctPassword = await bcrypt.compare(
         password,
         userExist.password
     );
+
+    // console.log("Password matched:", correctPassword);
 
     if (!correctPassword) {
         throw ApiError.forbidden(
@@ -93,26 +105,29 @@ const login = async ({ email, password }) => {
         );
     }
 
-    const accessToken = generateAccessToken({
-        userId: userExist._id
-    });
+    // Generate Access Token
+const accessToken = generateAccessToken({
+    userId: userExist._id
+});
 
-    const refreshToken = generateRefreshToken({
-        userId: userExist._id
-    });
+// Generate Refresh Token
+const refreshToken = generateRefreshToken({
+    userId: userExist._id
+});
 
-    return {
-        accessToken,
-        refreshToken,
-        user: {
-            userId: userExist._id,
-            firstName: userExist.firstName,
-            lastName: userExist.lastName,
-            username: userExist.username,
-            email: userExist.email,
-            phoneNumber: userExist.phoneNumber
-        }
-    };
+// Return data to controller
+return {
+    accessToken,
+    refreshToken,
+    user: {
+        userId: userExist._id,
+        firstName: userExist.firstName,
+        lastName: userExist.lastName,
+        username: userExist.username,
+        email: userExist.email,
+        phoneNumber: userExist.phoneNumber
+    }
+  };
 };
 
 // REFRESH TOKEN

@@ -7,8 +7,14 @@ const generateAccessToken = (payload) => {
 };
 
 const generateRefreshToken = (payload) => {
-    return jwt.sign(payload, process.env.JWT_REFRESH_SECRET ,{
-        expiresIn : process.env.JWT_REFRESH_EXPIRES_IN || "7d",
+
+    console.log(
+        "Refresh expiry:",
+        process.env.JWT_REFRESH_EXPIRES_IN
+    );
+
+    return jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
+        expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "7d",
     });
 };
 

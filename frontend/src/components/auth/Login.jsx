@@ -29,7 +29,8 @@ const Login = ({ open, handleClose, openSignup }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
- const onSubmit = async (data) => {
+
+const onSubmit = async (data) => {
   try {
     const res = await loginUser(data);
 
@@ -40,13 +41,14 @@ const Login = ({ open, handleClose, openSignup }) => {
 
     handleClose();
 
-    navigate("/dashboard");
+    navigate("/items");
 
   } catch (err) {
     toast.error(
-     err.response?.date?.message || "Login failed"
+      err.response?.data?.message || "Login failed"
     );
-    console.error(err.response?.data);
+
+    console.error("Login error:", err.response?.data);
   }
 };
 
